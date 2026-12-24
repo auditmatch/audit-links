@@ -1,0 +1,11 @@
+{
+  "project": "Soroswap aggregator: Phoenix adapter",
+  "auditor": "Runtime Verification",
+  "report_url": "https://github.com/soroswap/aggregator/blob/main/audits/2024-08-31_Soroswap_Aggregator_Audit_by_RuntimeVerification.pdf",
+  "report_date": "2024-08-31",
+  "network": "mainnet",
+  "contract_id": "CCEBUGFV3D73OMV7MUXXA43AREY53MUHVD5SMUM7YZODNGY4NZBA2TSC",
+  "audited_wasm_hash": "",
+  "evidence": "Scope of the report: contracts/adapters/phoenix in github.com/soroswap/aggregator at commit ed4ce017838ddd4f5c73a8666241c47b55ee1828. The report gives no Wasm hash. Address: public/mainnet.contracts.json in the same repository. Missing: a rebuild of the audited commit.",
+  "confidence": ""
+}

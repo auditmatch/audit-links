@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 5 * * 1" # every Monday
+
+permissions:
+  contents: read
+
+jobs:
+  records:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - run: |
+          git clone --depth 1 https://github.com/auditmatch/auditmatch /tmp/auditmatch
+          cd /tmp/auditmatch && go build -o /tmp/tool ./cmd/auditmatch
+      - run: python3 tools/test_check.py
+      - run: python3 tools/check.py /tmp/tool
+      # The network is asked only on main, so that an outage elsewhere never
+      # blocks a contributor. "Changed" and "unknown" are results, not failures.
+      # Not being able to read a contract at all is a failure.
+      - name: Compare with the code that runs now
+        if: github.event_name != 'pull_request'
+        run: |
+          code=0
+          /tmp/tool check records/*/*.json || code=$?
+          test "$code" -le 2
+          /tmp/tool check --json records/*/*.json > result.json || true
+          jq -e 'length > 0 and all(.[]; .live_wasm_hash // "" | length == 64)' result.json

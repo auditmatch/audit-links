@@ -2,19 +2,19 @@
 
 **A public, checkable list that connects security audits to the exact Stellar contract code they covered.**
 
-![Status](https://img.shields.io/badge/status-planned-lightgrey.svg) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+![Status](https://img.shields.io/badge/status-early%20version-yellow.svg) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-> **Status:** planned. There is no code or data here yet. Work starts when the main tool can compare one contract with one record. The main project is [auditmatch/auditmatch](https://github.com/auditmatch/auditmatch).
+> **Status:** five real records, all for Soroswap contracts on mainnet. For all five the audited code is still **unknown**, because neither report gives a code hash. Finding it is the main work here. The main project is [auditmatch/auditmatch](https://github.com/auditmatch/auditmatch).
 
 ## Why this exists
 
 [auditmatch](https://github.com/auditmatch/auditmatch) compares the code that was audited with the code running now. For that it must know which contract and which code version each audit covered.
 
-That information is rarely written down in one place. On 24 December 2026 the [Stellar Security Portal](https://stellarsecurityportal.com) returned 88 audit records to us, and none had a contract address or code fingerprint. This repository will hold the missing link, with a source for every claim.
+That information is rarely written down in one place. On 24 December 2026 the [Stellar Security Portal](https://stellarsecurityportal.com) returned 88 audit records to us, and none had a contract address or code fingerprint. This repository holds the missing link, with a source for every claim.
 
-## What we are building
+## What a record looks like
 
-One small file per audited contract. A draft of the format, with invented values:
+One small file for each contract and audit. An example with invented values:
 
 ```json
 {
@@ -53,35 +53,54 @@ flowchart LR
 
 - **Data lives apart from code.** People who cannot program can still help, and other tools can use the list without using ours.
 - **Two people see every record.** One wrong record could tell users that changed code is the audited code.
-- **One file per contract.** Two contributors rarely edit the same file, so there are fewer conflicts.
+- **One file for each contract and audit.** Two contributors rarely edit the same file, so there are fewer conflicts.
 
-## First version
+## The records we have
 
-It is finished when all of these are true:
+| Contracts | Auditor | The report covers | Hash in the report |
+|---|---|---|---|
+| Soroswap factory and router | OtterSec, February 2024 | `soroswap/core` at commit `d891832` | none |
+| Soroswap aggregator and its adapters for Soroswap and Phoenix | Runtime Verification, August 2024 | `soroswap/aggregator` at two named commits | none |
 
-- [ ] The format is written down, with a valid and an invalid example.
-- [ ] An automatic check rejects missing fields and badly written addresses.
-- [ ] Five real audits are recorded, each with evidence.
-- [ ] The main tool can read all of them.
+"Unknown" says nothing bad about Soroswap. Both reports name the exact source code, which is more than many do. What is missing is the step from source code to the compiled code that runs.
 
-Planned layout:
+Soroswap also publishes the hashes of the code it deployed. We do not enter those as audited hashes. They show what was deployed, not what was reviewed.
 
-```text
-records/mainnet/    one JSON file per audited contract
-schema/             the format, in JSON Schema
-examples/           good and bad records
+## Use the records
+
+With [Go](https://go.dev/dl/) 1.25 or newer, from a folder that holds both repositories:
+
+```bash
+git clone https://github.com/auditmatch/audit-links
+git clone https://github.com/auditmatch/auditmatch
+cd auditmatch
+go run ./cmd/auditmatch check ../audit-links/records/mainnet/*.json
 ```
 
-Records are JSON. No programming is needed to add one.
+GitHub does the same every Monday and on every change to `main`.
+
+## Project structure
+
+```text
+records/mainnet/    one JSON file for each contract and audit
+examples/           a good record and one with four mistakes
+tools/check.py      checks names and duplicates, and asks auditmatch to check the rest
+```
+
+You do not need to program to add a record.
 
 ## Roadmap
 
 | Stage | Work |
 |---|---|
-| 1 | Agree on the format |
-| 2 | First five records and the automatic check |
+| 1 (done) | The format, the automatic check and five records |
+| 2 | Find the audited hash for these five |
 | 3 | Work through public audit reports |
 | 4 | Ask auditors to publish the hash in new reports |
+
+## Similar work
+
+The [Stellar Security Portal](https://stellarsecurityportal.com) has the largest collection of Stellar audit reports. [A proposal there](https://github.com/Inferara/soroban-security-portal/issues/291) would let a report store the hashes it covered. We do not want two lists that disagree. What this repository adds is the contract address and the evidence for each hash, and we would like to offer every proven hash to the Portal.
 
 ## Contributing
 

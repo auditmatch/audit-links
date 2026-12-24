@@ -1,0 +1,11 @@
+{
+  "project": "Soroswap router",
+  "auditor": "OtterSec",
+  "report_url": "https://github.com/soroswap/core/blob/main/audits/2024-02-22_soroswap_ottersec_audit.pdf",
+  "report_date": "2024-02-22",
+  "network": "mainnet",
+  "contract_id": "CAG5LRYQ5JVEUI5TEID72EYOVX44TTUJT5BQR2J6J77FH65PCCFAJDDH",
+  "audited_wasm_hash": "",
+  "evidence": "Page 3 of the report: github.com/soroswap/core at commit d891832, which contains contracts/router. The report gives no Wasm hash. Address: public/mainnet.contracts.json in the same repository. Missing: a rebuild of the audited commit.",
+  "confidence": ""
+}

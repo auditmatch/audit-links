@@ -1,0 +1,11 @@
+{
+  "project": "Soroswap aggregator: Soroswap adapter",
+  "auditor": "Runtime Verification",
+  "report_url": "https://github.com/soroswap/aggregator/blob/main/audits/2024-08-31_Soroswap_Aggregator_Audit_by_RuntimeVerification.pdf",
+  "report_date": "2024-08-31",
+  "network": "mainnet",
+  "contract_id": "CC6KQUATUBCIFZRDJL5X5PHCYGOHLPHKZQPUOTZTQTASGU5AUQ6DS7SC",
+  "audited_wasm_hash": "",
+  "evidence": "Scope of the report: contracts/adapters/soroswap in github.com/soroswap/aggregator at commit 55a95f267dca0826ee6c0291da9523f68dbcd4e2. The report gives no Wasm hash. Address: public/mainnet.contracts.json in the same repository. Missing: a rebuild of the audited commit.",
+  "confidence": ""
+}

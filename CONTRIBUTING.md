@@ -4,7 +4,24 @@ Thank you for helping. You should be able to go from this page to a useful first
 
 ## Set up
 
-There is nothing to run yet. Work here starts when the main tool can compare one contract with one record. To help sooner, look at [auditmatch/auditmatch](https://github.com/auditmatch/auditmatch).
+### Add a record
+
+1. Read the report and find the commit that was reviewed.
+2. Copy `examples/valid.json` to `records/mainnet/project-contract--auditor.json`.
+3. Fill in the fields. In `evidence`, give the page or section and the source of the contract address, so that a stranger can check it.
+4. If you cannot prove the hash, leave `audited_wasm_hash` and `confidence` empty, and say in `evidence` what is missing. That record is still useful.
+
+### Check it
+
+You need Python 3.9 or newer and [Go](https://go.dev/dl/) 1.25 or newer.
+
+```bash
+git clone https://github.com/auditmatch/auditmatch ../auditmatch
+(cd ../auditmatch && go build -o /tmp/auditmatch ./cmd/auditmatch)
+python3 tools/check.py /tmp/auditmatch
+```
+
+If you cannot run this, open the pull request anyway. GitHub runs it for you.
 
 ## Pick an issue
 
