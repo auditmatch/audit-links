@@ -2,7 +2,7 @@
 
 **A public, checkable list that connects security audits to the exact Stellar contract code they covered.**
 
-![Status](https://img.shields.io/badge/status-early%20version-yellow.svg) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![CI](https://github.com/auditmatch/audit-links/actions/workflows/ci.yml/badge.svg)](https://github.com/auditmatch/audit-links/actions/workflows/ci.yml) ![Status](https://img.shields.io/badge/status-early%20version-yellow.svg) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 > **Status:** five real records, all for Soroswap contracts on mainnet. For all five the audited code is still **unknown**, because neither report gives a code hash. Finding it is the main work here. The main project is [auditmatch/auditmatch](https://github.com/auditmatch/auditmatch).
 
@@ -88,6 +88,15 @@ tools/check.py      checks names and duplicates, and asks auditmatch to check th
 ```
 
 You do not need to program to add a record.
+
+## Tests
+
+```bash
+python3 tools/test_check.py
+python3 tools/check.py /tmp/auditmatch
+```
+
+The second command needs the main tool; [CONTRIBUTING.md](CONTRIBUTING.md#set-up) shows how to build it. On `main`, GitHub also reads the code that each contract runs now.
 
 ## Roadmap
 
