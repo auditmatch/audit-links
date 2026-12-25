@@ -66,6 +66,8 @@ flowchart LR
 
 Soroswap also publishes the hashes of the code it deployed. We do not enter those as audited hashes. They show what was deployed, not what was reviewed.
 
+**What we could prove:** the Soroswap factory and router that run on mainnet are exactly the public source code at commit [`42483fc`](https://github.com/soroswap/core/tree/42483fc4c1fc65d1a64b4b460383a3d937cf45e7). We compiled it again and got the same hashes. [`rebuilds/`](rebuilds) shows how to repeat it.
+
 ## Use the records
 
 With [Go](https://go.dev/dl/) 1.25 or newer, from a folder that holds both repositories:
@@ -84,6 +86,8 @@ GitHub does the same every Monday and on every change to `main`.
 ```text
 records/mainnet/    one JSON file for each contract and audit
 examples/           a good record and one with four mistakes
+rebuilds/           recipes that compile public source again, and their results
+tools/rebuild.py    follows a recipe and compares the hashes
 tools/check.py      checks names and duplicates, and asks auditmatch to check the rest
 ```
 
@@ -93,17 +97,18 @@ You do not need to program to add a record.
 
 ```bash
 python3 tools/test_check.py
+python3 tools/test_rebuild.py
 python3 tools/check.py /tmp/auditmatch
 ```
 
-The second command needs the main tool; [CONTRIBUTING.md](CONTRIBUTING.md#set-up) shows how to build it. On `main`, GitHub also reads the code that each contract runs now.
+The last command needs the main tool; [CONTRIBUTING.md](CONTRIBUTING.md#set-up) shows how to build it. On `main`, GitHub also reads the code that each contract runs now.
 
 ## Roadmap
 
 | Stage | Work |
 |---|---|
 | 1 (done) | The format, the automatic check and five records |
-| 2 | Find the audited hash for these five |
+| 2 (now) | [Rebuild](rebuilds) the source and find the audited hash for these five |
 | 3 | Work through public audit reports |
 | 4 | Ask auditors to publish the hash in new reports |
 

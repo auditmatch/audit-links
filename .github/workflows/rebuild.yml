@@ -1,0 +1,32 @@
+name: Rebuild
+
+# Compiles public contract source again and compares the hashes. This runs the
+# build scripts of other projects, so it has no secrets and may only read.
+on:
+  push:
+    branches: [main]
+    paths: ["rebuilds/*.json", "tools/rebuild.py", ".github/workflows/rebuild.yml"]
+  pull_request:
+    paths: ["rebuilds/*.json", "tools/rebuild.py", ".github/workflows/rebuild.yml"]
+  schedule:
+    - cron: "41 3 2 * *" # once a month
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Rebuild every recipe
+        run: |
+          code=0
+          for recipe in rebuilds/*.json; do
+            python3 tools/rebuild.py "$recipe" || code=1
+          done
+          exit $code
