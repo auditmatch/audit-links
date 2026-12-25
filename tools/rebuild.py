@@ -18,6 +18,7 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -32,7 +33,7 @@ def recipe_problems(recipe):
     """Every reason why a recipe cannot be trusted or repeated."""
     found = []
     text = {k: recipe.get(k) if isinstance(recipe.get(k), str) else "" for k in
-            ("title", "repository", "commit", "rust", "rust_source", "cli_url", "cli_sha256")}
+            ("title", "repository", "commit", "rust", "rust_source", "folder", "cli_url", "cli_sha256")}
     if not text["title"]:
         found.append("title is missing")
     if not text["repository"].startswith("https://"):
@@ -44,6 +45,9 @@ def recipe_problems(recipe):
         found.append("rust must be an exact version such as 1.75.0, not a name such as stable")
     if not text["rust_source"]:
         found.append("rust_source must say how you know the compiler version")
+    # Only a folder of its own, because its content is deleted afterwards.
+    if not re.fullmatch(r"/[a-z][a-z0-9-]*", text["folder"]):
+        found.append("folder must be the full path of the source while it is compiled, such as /workspace")
     if not text["cli_url"].startswith("https://github.com/stellar/stellar-cli/releases/download/"):
         found.append("cli_url must be a release of github.com/stellar/stellar-cli")
     if not HASH.fullmatch(text["cli_sha256"]):
@@ -83,10 +87,9 @@ def install_cli(url, digest, folder):
     raise RuntimeError("there is no stellar or soroban program in the download")
 
 
-def rebuild(recipe, folder):
+def rebuild(recipe, tools, source):
     """Yields each contract with the hash that was built."""
-    cli = install_cli(recipe["cli_url"], recipe["cli_sha256"], folder)
-    source = folder / "source"
+    cli = install_cli(recipe["cli_url"], recipe["cli_sha256"], tools)
     run("git", "clone", "-q", recipe["repository"], source)
     run("git", "checkout", "-q", recipe["commit"], cwd=source)
     run("rustup", "toolchain", "install", recipe["rust"], "--profile", "minimal", "--target", TARGET, "--no-self-update")
@@ -112,12 +115,22 @@ def main(path):
     if problems:
         raise RuntimeError(f"{path}:\n  " + "\n  ".join(problems))
     print(f"{recipe['title']}\n{recipe['repository']} at {recipe['commit']}, Rust {recipe['rust']}")
+    # The place of the source can end up in the compiled code. In another folder
+    # the Soroswap pair gets another hash.
+    source = pathlib.Path(recipe["folder"])
+    if not source.is_dir() or any(source.iterdir()):
+        raise RuntimeError(f"{source} must exist and be empty: sudo mkdir {source} && sudo chown $USER {source}")
     different = 0
-    with tempfile.TemporaryDirectory() as folder:
-        for contract, got in rebuild(recipe, pathlib.Path(folder)):
-            same = got == contract["expected"]
-            different += not same
-            print(f"{'same     ' if same else 'DIFFERENT'} {contract['wasm']}  {got}", flush=True)
+    try:
+        with tempfile.TemporaryDirectory() as tools:
+            for contract, got in rebuild(recipe, pathlib.Path(tools), source):
+                same = got == contract["expected"]
+                different += not same
+                print(f"{'same     ' if same else 'DIFFERENT'} {contract['wasm']}  {got}", flush=True)
+    finally:
+        # Only what we put there: the folder was empty before.
+        for path in source.iterdir():
+            shutil.rmtree(path) if path.is_dir() and not path.is_symlink() else path.unlink()
     return 1 if different else 0
 
 

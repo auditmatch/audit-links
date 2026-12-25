@@ -4,6 +4,7 @@
   "commit": "42483fc4c1fc65d1a64b4b460383a3d937cf45e7",
   "rust": "1.75.0",
   "rust_source": "The compiler version is written inside contracts/library/src/soroswap_pair.wasm at this commit.",
+  "folder": "/workspace",
   "cli_url": "https://github.com/stellar/stellar-cli/releases/download/v20.3.1/soroban-cli-20.3.1-x86_64-unknown-linux-gnu.tar.gz",
   "cli_sha256": "236f519cfadaad5a661f72b3dacc1876c0c9f778ca38bda80880f318d47d1dea",
   "contracts": [

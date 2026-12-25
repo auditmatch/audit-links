@@ -25,6 +25,7 @@ jobs:
           persist-credentials: false
       - name: Rebuild every recipe
         run: |
+          sudo mkdir /workspace && sudo chown "$USER" /workspace
           code=0
           for recipe in rebuilds/*.json; do
             python3 tools/rebuild.py "$recipe" || code=1

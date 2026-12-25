@@ -20,7 +20,7 @@ class Recipes(unittest.TestCase):
         good = json.loads(RECIPES[0].read_text())
         for key, bad in [("commit", "main"), ("commit", "42483fc"), ("rust", "stable"), ("rust_source", ""),
                          ("repository", "http://example.org/a"), ("cli_url", "https://example.org/cli.tar.gz"),
-                         ("cli_sha256", ""), ("contracts", []), ("title", None)]:
+                         ("cli_sha256", ""), ("contracts", []), ("folder", ""), ("folder", "/"), ("folder", "/home/me"), ("folder", "/../etc"), ("title", None)]:
             with self.subTest(key=key, bad=bad):
                 self.assertTrue(recipe_problems({**good, key: bad}))
 
